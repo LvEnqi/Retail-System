@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 这里对应你 dao 包下的 OrderMapper 接口 -->
+<mapper namespace="com.retail.retailsystem.dao.OrderMapper">
+
+    <!-- 后面写SQL语句 -->
+
+</mapper>

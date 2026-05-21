@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>零售平台管理后台</title>
+    <style>
+        body{font-family: Arial;margin:30px}
+        .box{border:1px solid #ddd;padding:20px;margin:20px 0}
+        input,button{padding:8px;margin:5px}
+        .title{font-size:18px;font-weight:bold}
+    </style>
+</head>
+<body>
+
+<h1>🏬 企业级零售平台管理后台</h1>
+
+<div class="box">
+    <div class="title">商品管理</div>
+    <input id="pname" placeholder="商品名">
+    <input id="pprice" placeholder="价格">
+    <input id="pstock" placeholder="库存">
+    <button onclick="addProduct()">添加商品</button>
+    <div id="productList"></div>
+</div>
+
+<div class="box">
+    <div class="title">订单管理</div>
+    <input id="otype" placeholder="类型（线上/线下）">
+    <input id="oamount" placeholder="金额">
+    <button onclick="createOrder()">创建订单</button>
+    <div id="orderList"></div>
+</div>
+
+<div class="box">
+    <div class="title">商家入驻</div>
+    <input id="mname" placeholder="商家名称">
+    <input id="mphone" placeholder="联系电话">
+    <button onclick="applyMerchant()">提交入驻</button>
+    <div id="merchantList"></div>
+</div>
+
+<script>
+    // 商品
+    function addProduct(){
+        fetch('/api/product/add',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({
+                name:document.getElementById('pname').value,
+                price:document.getElementById('pprice').value,
+                stock:document.getElementById('pstock').value
+            })
+        }).then(()=>loadProduct())
+    }
+
+    function loadProduct(){
+        fetch('/api/product/list').then(res=>res.json()).then(data=>{
+            let html=''
+            data.data.forEach(i=>{
+                html+=i.name+' ￥'+i.price+' 库存:'+i.stock+' <button onclick="delProduct('+i.id+')">删除</button><br>'
+            })
+            document.getElementById('productList').innerHTML=html
+        })
+    }
+
+    function delProduct(id){
+        fetch('/api/product/del',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({id:id})
+        }).then(()=>loadProduct())
+    }
+
+    // 订单
+    function createOrder(){
+        fetch('/api/order/create',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({
+                orderType:document.getElementById('otype').value,
+                amount:document.getElementById('oamount').value
+            })
+        }).then(()=>loadOrder())
+    }
+
+    function loadOrder(){
+        fetch('/api/order/list').then(res=>res.json()).then(data=>{
+            let html=''
+            data.data.forEach(i=>{
+                html+=i.orderId+' '+i.orderState+' ￥'+i.amount+'<br>'
+            })
+            document.getElementById('orderList').innerHTML=html
+        })
+    }
+
+    // 商家
+    function applyMerchant(){
+        fetch('/api/merchant/apply',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({
+                name:document.getElementById('mname').value,
+                phone:document.getElementById('mphone').value
+            })
+        }).then(()=>loadMerchant())
+    }
+
+    function loadMerchant(){
+        fetch('/api/merchant/list').then(res=>res.json()).then(data=>{
+            let html=''
+            data.data.forEach(i=>{
+                html+=i.name+' '+i.phone+' '+i.status+'<br>'
+            })
+            document.getElementById('merchantList').innerHTML=html
+        })
+    }
+
+    // 初始化加载
+    loadProduct()
+    loadOrder()
+    loadMerchant()
+</script>
+
+</body>
+</html>
